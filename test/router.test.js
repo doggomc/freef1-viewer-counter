@@ -158,6 +158,24 @@ test('health supports HEAD and cross-origin access but rejects other methods', a
   assert.equal(response.headers.get('allow'), 'GET, HEAD');
 });
 
+test('in-page totals are public, read-only, bounded and separated by site', async () => {
+  for (const site of ['main', 'backup']) {
+    const { env, calls, response } = mockEnv();
+    const result = await routeRequest(request(`https://counter.example/admin/audience?site=${site}&days=7`), env);
+    assert.equal(result, response);
+    assert.equal(calls.idName, site === 'backup' ? 'freef1-backup' : 'freef1-global');
+    assert.equal(new URL(calls.request.url).pathname, '/internal/audience');
+    assert.equal(new URL(calls.request.url).searchParams.get('days'), '7');
+  }
+  const { env } = mockEnv();
+  assert.equal((await routeRequest(request('https://counter.example/admin/audience?site=other'), env)).status, 400);
+  assert.equal((await routeRequest(request('https://counter.example/admin/audience?site=main&days=0'), env)).status, 400);
+  assert.equal((await routeRequest(request('https://counter.example/admin/audience?site=main&days=31'), env)).status, 400);
+  assert.equal((await routeRequest(request('https://counter.example/admin/audience?site=main&days=1.5'), env)).status, 400);
+  assert.equal((await routeRequest(request('https://counter.example/admin/audience?site=main&days=7&x=1'), env)).status, 400);
+  assert.equal((await routeRequest(request('https://counter.example/admin/audience?site=main', { method: 'POST' }), env)).status, 405);
+});
+
 test('aggregate peaks are public, read-only and separated by site', async () => {
   for (const [site, room] of [['main','freef1-global'], ['backup','freef1-backup']]) {
     const {env, calls} = mockEnv();

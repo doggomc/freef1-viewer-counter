@@ -60,6 +60,16 @@ export async function routeRequest(request, env) {
     return env.VIEWER_COUNTER_ROOM.get(id).fetch(new Request('https://counter.internal/internal/peaks'));
   }
 
+  // Anonymous in-page totals, read-only and separated by site.
+  if (url.pathname === '/admin/audience') {
+    if (request.method !== 'GET') return textResponse('Method not allowed', 405);
+    const site = url.searchParams.get('site');
+    const days = Number(url.searchParams.get('days') ?? '7');
+    if (!['main', 'backup'].includes(site) || !Number.isInteger(days) || days < 1 || days > 30 || [...url.searchParams.keys()].some(k => k !== 'site' && k !== 'days')) return textResponse('Invalid request', 400);
+    const id = env.VIEWER_COUNTER_ROOM.idFromName(site === 'backup' ? BACKUP_ROOM : MAIN_ROOM);
+    return env.VIEWER_COUNTER_ROOM.get(id).fetch(new Request(`https://counter.internal/internal/audience?days=${days}`));
+  }
+
   if (url.pathname !== '/ws') {
     return textResponse('Not found', 404);
   }

@@ -9,7 +9,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "test": "node --test",
-    "check": "node --check src/index.js && node --check src/router.js && node --check src/protocol.js && node --test"
+    "check": "node --check src/index.js && node --check src/router.js && node --check src/protocol.js && node --check src/peaks.js && node --check src/events.js && node --test"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

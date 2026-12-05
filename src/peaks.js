@@ -16,8 +16,10 @@ export const PAGE_LABELS = Object.freeze({
 });
 export function attachment(socket) {
   const raw = socket.deserializeAttachment();
-  if (!raw) return { page: null, context: null };
-  return raw.kind ? { page: null, context: raw } : { page: raw.page || null, context: raw.context || null };
+  if (!raw) return { page: null, context: null, audience: null };
+  // `audience` is how much this connection has already added to the day's totals.
+  if (raw.kind) return { page: null, context: raw, audience: null };
+  return { page: raw.page || null, context: raw.context || null, audience: raw.audience || null };
 }
 export function openSummary(sockets) {
   const pages = {}; let total = 0, unclassified = 0;
