@@ -1,4 +1,6 @@
 export const DEFAULT_ALLOWED_ORIGINS = [
+  'https://freef1.online',
+  'https://www.freef1.online',
   'https://freef1.netlify.app',
   'https://freef1-live.vercel.app',
   'https://freef1-backup.vercel.app',

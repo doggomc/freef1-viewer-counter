@@ -5,6 +5,8 @@ import { countOpenSockets, makeCountMessage } from '../src/protocol.js';
 import { DEFAULT_ALLOWED_ORIGINS, isAllowedOrigin, routeRequest } from '../src/router.js';
 
 const PRODUCTION_ORIGIN = 'https://freef1.netlify.app';
+const ONLINE_ORIGIN = 'https://freef1.online';
+const WWW_ONLINE_ORIGIN = 'https://www.freef1.online';
 const VERCEL_ORIGIN = 'https://freef1-live.vercel.app';
 const BACKUP_ORIGIN = 'https://freef1-backup.vercel.app';
 
@@ -54,9 +56,16 @@ test('comma-separated local and production origins are parsed exactly', () => {
   assert.equal(isAllowedOrigin('http://localhost:8788', configured), false);
 });
 
-test('wrangler.jsonc and default origins allow both Netlify and Vercel production sites', () => {
+test('wrangler.jsonc and default origins allow the current domain and the Netlify and Vercel production sites', () => {
   const wrangler = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   const configured = wrangler.vars?.ALLOWED_ORIGINS;
+  assert.equal(isAllowedOrigin(ONLINE_ORIGIN, configured), true);
+  assert.equal(isAllowedOrigin(WWW_ONLINE_ORIGIN, configured), true);
+  assert.equal(isAllowedOrigin('https://online.freef1.online', configured), false);
+  assert.equal(isAllowedOrigin('http://freef1.online', configured), false);
+  assert.equal(DEFAULT_ALLOWED_ORIGINS.includes(ONLINE_ORIGIN), true);
+  assert.equal(DEFAULT_ALLOWED_ORIGINS.includes(WWW_ONLINE_ORIGIN), true);
+  assert.equal(isAllowedOrigin(ONLINE_ORIGIN, undefined), true);
   assert.equal(isAllowedOrigin(PRODUCTION_ORIGIN, configured), true);
   assert.equal(isAllowedOrigin(VERCEL_ORIGIN, configured), true);
   assert.equal(isAllowedOrigin(BACKUP_ORIGIN, configured), true);
@@ -120,9 +129,9 @@ test('approved WebSocket upgrade is forwarded to one fixed global room', async (
 });
 
 test('main and backup origins use separate fixed rooms with no client-selected room', async () => {
-  for (const [origin, expected] of [[VERCEL_ORIGIN, 'freef1-global'], [BACKUP_ORIGIN, 'freef1-backup']]) {
+  for (const [origin, expected] of [[ONLINE_ORIGIN, 'freef1-global'], [WWW_ONLINE_ORIGIN, 'freef1-global'], [VERCEL_ORIGIN, 'freef1-global'], [BACKUP_ORIGIN, 'freef1-backup']]) {
     const { env, calls } = mockEnv();
-    env.ALLOWED_ORIGINS = `${VERCEL_ORIGIN},${BACKUP_ORIGIN}`;
+    env.ALLOWED_ORIGINS = `${ONLINE_ORIGIN},${WWW_ONLINE_ORIGIN},${VERCEL_ORIGIN},${BACKUP_ORIGIN}`;
     await routeRequest(request('https://counter.example/ws', { headers: { Origin: origin, Upgrade: 'websocket' } }), env);
     assert.equal(calls.idName, expected);
   }
