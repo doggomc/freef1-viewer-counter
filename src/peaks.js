@@ -12,7 +12,7 @@ export const PAGE_LABELS = Object.freeze({
   'live-timing': 'Live timing', drivers: 'Drivers', driver: 'Driver profile',
   teams: 'Teams', team: 'Team profile', other: 'Other', replays: 'Replays',
   'other-streams': 'Other Streams', 'replay-cockpit': 'Replay cockpit',
-  'private-cockpit': 'Other Streams cockpit', help: 'Help',
+  'private-cockpit': 'Other Streams cockpit', help: 'Help', 'learn-more': 'Learn More',
 });
 export function attachment(socket) {
   const raw = socket.deserializeAttachment();

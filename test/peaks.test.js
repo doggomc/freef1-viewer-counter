@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseContext, contextCount, savePeak } from '../src/peaks.js';
+import { parseContext, contextCount, savePeak, PAGE_LABELS } from '../src/peaks.js';
+test('Learn More has a public page label', () => {
+  assert.equal(PAGE_LABELS['learn-more'], 'Learn More');
+});
 test('context is bounded and excludes URLs', () => {
   assert.deepEqual(parseContext('{"type":"context","kind":"replay","key":"2026:race","label":"Race"}'), {kind:'replay',key:'2026:race',label:'Race'});
   assert.equal(parseContext('{"type":"context","kind":"other","key":"x","label":"https://example.com"}'), null);
