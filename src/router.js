@@ -1,16 +1,14 @@
 export const DEFAULT_ALLOWED_ORIGINS = [
   'https://freef1.online',
   'https://www.freef1.online',
-  'https://freef1.netlify.app',
-  'https://freef1-live.vercel.app',
-  'https://freef1-backup.vercel.app',
+  'https://backup.freef1.online',
   'https://freef1.site',
   'https://www.freef1.site',
   'https://freef2.netlify.app',
 ];
 const MAIN_ROOM = 'freef1-global';
 const BACKUP_ROOM = 'freef1-backup';
-const BACKUP_ORIGIN = 'https://freef1-backup.vercel.app';
+const BACKUP_ORIGIN = 'https://backup.freef1.online';
 
 export function parseAllowedOrigins(rawOrigins) {
   const configured = typeof rawOrigins === 'string'
